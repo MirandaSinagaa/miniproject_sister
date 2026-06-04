@@ -3,6 +3,7 @@ from models import db, QuizSubmission
 import pika
 import json
 import xmlrpc.client
+import sqlalchemy
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///quiz.db?timeout=20'
@@ -76,5 +77,12 @@ def get_result(submission_id):
 
 if __name__ == '__main__':
     with app.app_context():
-        db.create_all()
+        try:
+            db.create_all()
+        except sqlalchemy.exc.OperationalError:
+            # Jika tabel sudah ada atau ada bentrokan saat inisialisasi, abaikan error ini
+            pass
+        except Exception as e:
+            print(f"Peringatan Database: {e}")
+            
     app.run(host='0.0.0.0', debug=True, port=5000)
